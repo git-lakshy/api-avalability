@@ -5,14 +5,23 @@ import (
 	"net/http"
 	"os"
 	"time"
+	_ "embed"
 )
+
+//go:embed web/index.html
+var testerHTML []byte
 
 func newRouter() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/health", healthHandler)
 	mux.HandleFunc("/api/v1/slots", generateSlotsHandler)
+	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	_, _ = w.Write(testerHTML)
+})
 	return mux
 }
+
 
 func main() {
 	port := os.Getenv("PORT")
