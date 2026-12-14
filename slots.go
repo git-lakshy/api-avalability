@@ -60,7 +60,8 @@ func GenerateSlots(rule WorkingHourRule) ([]Slot, error){
 			Start: cur.Format("15;04"),
 			End: next.Format("15:04"),
 		})
-
-		return slots, nil
 	}
+
+	return slots, nil
 }
+
