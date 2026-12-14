@@ -1,3 +1,4 @@
 avl-api
 avl-api.exe
 *.out
+.env
