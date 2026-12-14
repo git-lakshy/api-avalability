@@ -29,11 +29,15 @@ func healthHandler(w http.ResponseWriter, r *http.Request){
 	writeJSON(w, http.StatusOK, map[string]string{"status":"ok"})
 }
 
+const maxRequesBodyBytes int64 = 1 << 20
+
 func generateSlotsHandler(w http.ResponseWriter, r *http.Request){
 	if r.Method != http.MethodPost {
 		writeJSON(w, http.StatusMethodNotAllowed, ErrorResponse{Error: "method not allowed"})
 		return
 	}
+
+	r.Body = http.MaxBytesReader(w, r.Body, maxRequesBodyBytes)
 
 	var req WorkingHourRule
 	dec := json.NewDecoder(r.Body)
