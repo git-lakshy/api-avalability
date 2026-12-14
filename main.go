@@ -8,7 +8,7 @@ import (
 )
 
 func newRouter() http.Handler {
-	mux :=http.NewServeMux()
+	mux := http.NewServeMux()
 	mux.HandleFunc("/health", healthHandler)
 	mux.HandleFunc("/api/v1/slots", generateSlotsHandler)
 	return mux
@@ -16,7 +16,7 @@ func newRouter() http.Handler {
 
 func main() {
 	port := os.Getenv("PORT")
-	if port == ""{
+	if port == "" {
 		port = "8080"
 	}
 

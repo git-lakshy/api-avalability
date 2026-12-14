@@ -11,10 +11,10 @@ type Slot struct {
 }
 
 type WorkingHourRule struct {
-	Date                string `json:"date"`
-	StartTime           string `json:"start_time"`
-	EndTime             string `json:"end_time"`
-	SlotDurationMinutes int `json:"slot_duration_minutes"`
+	Date                string      `json:"date"`
+	StartTime           string      `json:"start_time"`
+	EndTime             string      `json:"end_time"`
+	SlotDurationMinutes int         `json:"slot_duration_minutes"`
 	Breaks              []TimeRange `json:"breaks,omitempty"`
 }
 
@@ -23,7 +23,7 @@ type TimeRange struct {
 	End   string `json:"end"`
 }
 
-func GenerateSlots(rule WorkingHourRule) ([]Slot, error){
+func GenerateSlots(rule WorkingHourRule) ([]Slot, error) {
 	if rule.SlotDurationMinutes <= 0 {
 		return nil, errors.New("slot duration must be a positive integer")
 	}
@@ -83,7 +83,7 @@ func GenerateSlots(rule WorkingHourRule) ([]Slot, error){
 		}
 		slots = append(slots, Slot{
 			Start: cur.Format("15:04"),
-			End: next.Format("15:04"),
+			End:   next.Format("15:04"),
 		})
 	}
 

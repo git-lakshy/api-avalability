@@ -5,33 +5,33 @@ import (
 	"net/http"
 )
 
-type GenerateSlotsResponse struct{
+type GenerateSlotsResponse struct {
 	Date                string `json:"date"`
-	SlotDurationMinutes int `json:"slot_duration_minutes"`
-	Slots               []Slot `json:"slots"` 
+	SlotDurationMinutes int    `json:"slot_duration_minutes"`
+	Slots               []Slot `json:"slots"`
 }
 
 type ErrorResponse struct {
 	Error string `json:"error"`
 }
 
-func writeJSON(w http.ResponseWriter, status int, payload any){
+func writeJSON(w http.ResponseWriter, status int, payload any) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
 	_ = json.NewEncoder(w).Encode(payload)
 }
 
-func healthHandler(w http.ResponseWriter, r *http.Request){
+func healthHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		writeJSON(w, http.StatusMethodNotAllowed, ErrorResponse{Error: "method not allowed"})
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]string{"status":"ok"})
+	writeJSON(w, http.StatusOK, map[string]string{"status": "ok"})
 }
 
 const maxRequesBodyBytes int64 = 1 << 20
 
-func generateSlotsHandler(w http.ResponseWriter, r *http.Request){
+func generateSlotsHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		writeJSON(w, http.StatusMethodNotAllowed, ErrorResponse{Error: "method not allowed"})
 		return
@@ -54,9 +54,9 @@ func generateSlotsHandler(w http.ResponseWriter, r *http.Request){
 		return
 	}
 
-	writeJSON(w, http.StatusOK, GenerateSlotsResponse {
-		Date : req.Date,
+	writeJSON(w, http.StatusOK, GenerateSlotsResponse{
+		Date:                req.Date,
 		SlotDurationMinutes: req.SlotDurationMinutes,
-		Slots: slots,
+		Slots:               slots,
 	})
 }
