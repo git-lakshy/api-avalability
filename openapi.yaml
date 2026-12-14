@@ -1,0 +1,135 @@
+openapi: 3.0.3
+info:
+  title: Availability API
+  version: 1.0.0
+  description: >
+    Standalone Go service that generates bookable time slots from working-hour rules
+    and optional break intervals. Stateless, deterministic, and dependency-free.
+servers:
+  - url: http://localhost:8080
+    description: Local server / Docker container
+
+paths:
+  /health:
+    get:
+      summary: Liveness check
+      operationId: healthCheck
+      responses:
+        "200":
+          description: Service is running
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status:
+                    type: string
+                    example: ok
+
+  /api/v1/slots:
+    post:
+      summary: Generate available time slots
+      operationId: generateSlots
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WorkingHourRule"
+            example:
+              date: "2026-12-14"
+              start_time: "09:00"
+              end_time: "12:00"
+              slot_duration_minutes: 30
+              breaks:
+                - start: "10:00"
+                  end: "10:30"
+      responses:
+        "200":
+          description: Generated slots matching the working-hour rule
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenerateSlotsResponse"
+        "400":
+          description: Malformed JSON, unknown field, or validation failure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "405":
+          description: Method not allowed (only POST is accepted)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+components:
+  schemas:
+    TimeRange:
+      type: object
+      additionalProperties: false
+      required: [start, end]
+      properties:
+        start:
+          type: string
+          description: 24-hour HH:MM start time
+          example: "10:00"
+        end:
+          type: string
+          description: 24-hour HH:MM end time (must be after start)
+          example: "10:30"
+
+    WorkingHourRule:
+      type: object
+      additionalProperties: false
+      required: [date, start_time, end_time, slot_duration_minutes]
+      properties:
+        date:
+          type: string
+          format: date
+          description: Date in YYYY-MM-DD format
+          example: "2026-12-14"
+        start_time:
+          type: string
+          description: Working-hour start in HH:MM (24-hour) format
+          example: "09:00"
+        end_time:
+          type: string
+          description: Working-hour end in HH:MM (24-hour) format, after start_time
+          example: "12:00"
+        slot_duration_minutes:
+          type: integer
+          minimum: 1
+          description: Duration of each slot in minutes
+          example: 30
+        breaks:
+          type: array
+          description: Optional break intervals; overlapping slots are excluded
+          items:
+            $ref: "#/components/schemas/TimeRange"
+
+    GenerateSlotsResponse:
+      type: object
+      required: [date, slot_duration_minutes, slots]
+      properties:
+        date:
+          type: string
+          format: date
+          example: "2026-12-14"
+        slot_duration_minutes:
+          type: integer
+          example: 30
+        slots:
+          type: array
+          items:
+            $ref: "#/components/schemas/TimeRange"
+
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+          example: end time must be after start time
